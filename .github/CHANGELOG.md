@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Bug fixes and preventive measures.
 - New AfterEvents methods added to the API.
 - The global unsubscribe method for native-related events has been fixed so that it now works as intended.
+- The APIs that have been created and the predefined types for custom events are now displayed correctly.
 
 ## [0.0.71] - 2026-11-09
 

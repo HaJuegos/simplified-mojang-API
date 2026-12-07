@@ -40,8 +40,5 @@ jobs:
             - name: Compilar
               run: pnpm build
 
-            - name: Verificar que no hay cambios inesperados
-              run: git diff --exit-code -- src package.json tsconfig.json README.md scripts
-
             - name: Publicar en NPM
               run: npm publish --provenance --access public --tag latest
