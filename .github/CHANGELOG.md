@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.72] - 2026-12-07
+
+### Added
+
+- An additional AI-suggested validation step has been added to the workflow after compilation.
+- NPM packages have been updated to the latest versions.
+- Consistency adjustments have been made to README.md.
+- Custom textures can now be applied to the IconTextures of a CustomWayPoint.
+- Inconsistencies in file names and/or parameters have been corrected.
+- Bug fixes and preventive measures.
+- New AfterEvents methods added to the API.
+- The global unsubscribe method for native-related events has been fixed so that it now works as intended.
+
 ## [0.0.71] - 2026-11-09
 
 ### Added

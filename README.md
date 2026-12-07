@@ -145,8 +145,9 @@ Each module comes packed with different methods for your daily coding routine. H
 ```ts
 import { customEventsManager } from "simplified-mojang-api";
 
+// Deprecated Method
 // Any item with these words in its ID becomes a fast-equip item
-customEventsManager.fastItemsSystem(["totem", "shield", "arrow"]);
+customEventsManager.fastItemsSystem(() => ["totem", "shield", "arrow"]);
 ```
 
 ### Visual Debugging (Hitboxes)
@@ -172,7 +173,11 @@ import * as mc from "@minecraft/server";
 import { fakePlysSimplified } from "simplified-mojang-api";
 
 // Spawns a fake player named "Dummy" in Survival mode
-fakePlysSimplified.createFakePly("Dummy", mc.GameMode.Survival);
+await fakePlysSimplified.createFakePly(
+    "Dummy",
+    mc.world.getDimension("overworld"),
+    mc.GameMode.Survival
+);
 ```
 
 ### Real-Time Timer

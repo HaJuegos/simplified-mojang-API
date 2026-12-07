@@ -82,12 +82,6 @@ interface CustomWayPointsParams {
  */
 interface IconTexturesCustomWayPoints {
     /**
-     * Parametros para la asignacion de la textura de esta variante en concreto.
-     * @type {IconTextureWaypoint}
-     */
-    setTexture: IconTextureWaypoint;
-
-    /**
      * Distancia minima para hacer aparecer esta variante de textura.
      * @type {number}
      */
@@ -97,7 +91,13 @@ interface IconTexturesCustomWayPoints {
      * Distancia maxima para hacer aparecer esta variante de textura.
      * @type {number}
      */
-    maxDistance: number;
+    maxDistance?: number;
+
+    /**
+     * Parametros para la asignacion de la textura de esta variante en concreto.
+     * @type {IconTextureWaypoint}
+     */
+    setTexture: IconTextureWaypoint;
 }
 
 
@@ -190,6 +190,14 @@ interface EventRegister<T> {
      * @author HaJuegos - 15-07-2026
      */
     subscribe(callback: (args: T) => void): (args: T) => void;
+
+    /**
+     * (Opcional) Metodo unsubscribe de un evento relacionado o nativo del callback original creado.
+     * @param {(args: T) => void} callback Callback previamente registrado.
+     * @returns {void}
+     * @author HaJuegos - 07-12-2026
+     */
+    unsubscribe?(callback: (args: T) => void): void;
 }
 
 /**
@@ -263,7 +271,7 @@ interface LockItemsInvParams {
      * (Opcional) Insertar la propiedad de mantener el item al morir el jugador.
      * @type {?boolean}
      */
-    keepInDeath?: boolean;
+    keepOnDeath?: boolean;
 
     /**
      * Tipo de selección de los items por slot a bloquear o insertar.

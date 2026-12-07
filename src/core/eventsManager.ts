@@ -10,11 +10,11 @@ import { CatLogHandler } from "./errorHandler";
 export class BaseEventManager<T> {
     /**
      * Array principal que contiene todos los eventos relacionales registrados en un solo listener.
-     * @type {Array<{ fn: (args: T) => void; trance?: string; }>}
+     * @type {Array<{ fn: (args: T) => void; trace?: string; }>}
      * @private
      * @author HaJuegos - 15-07-2026
      */
-    private callbacks: Array<{ fn: (args: T) => void; trance?: string; }> = [];
+    private callbacks: Array<{ fn: (args: T) => void; trace?: string; }> = [];
 
     /**
      * Boolean que detecta si ya está registrado previamente o no un evento relacional con su listener correspondido.
@@ -23,6 +23,14 @@ export class BaseEventManager<T> {
      * @author HaJuegos - 15-07-2026
      */
     private isSub = false;
+
+    /**
+     * Dispatcher global unico suscrito al evento nativo. Basicamente es como un parche cuando se quiere desuscribir un listener event.
+     * @type {?(args: T) => void}
+     * @author HaJuegos - 07-12-2026
+     * @private
+     */
+    private dispatcher?: (args: T) => void;
 
     /**
      * Argumentos principales para instanciar un evento base creado con eventos relacionales.
@@ -44,30 +52,39 @@ export class BaseEventManager<T> {
     public register(callback: (args: T) => void): void {
         const registrationTrace = new Error().stack;
 
-        this.callbacks.push({ fn: callback, trance: registrationTrace });
+        this.callbacks.push({ fn: callback, trace: registrationTrace });
 
         if (!this.isSub) {
             this.isSub = true;
 
-            this.evnSignal.subscribe((args) => {
-                for (const { fn, trance } of this.callbacks) {
+            this.dispatcher = (args: T) => {
+                for (const { fn, trace } of this.callbacks) {
                     try {
                         fn(args);
                     } catch (e) {
-                        CatLogHandler.handleError(e, `Evento ${this.evnName}`, trance);
+                        CatLogHandler.handleError(e, `Evento ${this.evnName}`, trace);
                     }
                 }
-            });
+            };
+
+            this.evnSignal.subscribe(this.dispatcher);
         }
     }
 
     /**
      * Método que elimina un callback previamente registrado.
      * @param {(args: T) => void} callback Referencia exacta a la función registrada en el register.
-     * @public
+     * @returns {void}
      * @author HaJuegos - 15-07-2026
+     * @public
      */
     public unregister(callback: (args: T) => void): void {
         this.callbacks = this.callbacks.filter(c => c.fn != callback);
+
+        if (this.callbacks.length == 0 && this.isSub && this.dispatcher) {
+            this.evnSignal.unsubscribe?.(this.dispatcher);
+            this.isSub = false;
+            this.dispatcher = undefined;
+        }
     }
 }

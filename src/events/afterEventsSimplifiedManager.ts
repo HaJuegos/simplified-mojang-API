@@ -38,6 +38,11 @@ class AfterEventsSimplified {
     private entityTamed: BaseEventManager<mc.EntityTamedAfterEvent>;
     private soundCompleted: BaseEventManager<mc.SoundCompletedAfterEvent>;
     private weatherChange: BaseEventManager<mc.WeatherChangeAfterEvent>;
+    private playerStartBreakBlock: BaseEventManager<mc.PlayerStartBreakingBlockAfterEvent>;
+    private playerCancelBreakBlock: BaseEventManager<mc.PlayerCancelBreakingBlockAfterEvent>;
+    private playerCraftSomething: BaseEventManager<mc.PlayerCraftRecipeAfterEvent>;
+    private playerCursorGetItem: BaseEventManager<mc.PlayerCursorItemGrabAfterEvent>;
+    private playerCursorDropItem: BaseEventManager<mc.PlayerCursorItemReleaseAfterEvent>;
 
     /**
      * Eventos que se inicializan cuando la clase es llamada o inicializada.
@@ -74,6 +79,11 @@ class AfterEventsSimplified {
         this.entityTamed = new BaseEventManager<mc.EntityTamedAfterEvent>(mc.world.afterEvents.entityTamed, "AfterEntityTamed");
         this.soundCompleted = new BaseEventManager<mc.SoundCompletedAfterEvent>(mc.world.afterEvents.soundCompleted, "AfterSoundFinish");
         this.weatherChange = new BaseEventManager<mc.WeatherChangeAfterEvent>(mc.world.afterEvents.weatherChange, "AfterWeatherChange");
+        this.playerStartBreakBlock = new BaseEventManager<mc.PlayerStartBreakingBlockAfterEvent>(mc.world.afterEvents.playerStartBreakingBlock, "AfterPlayerStartBreakBlock");
+        this.playerCancelBreakBlock = new BaseEventManager<mc.PlayerCancelBreakingBlockAfterEvent>(mc.world.afterEvents.playerCancelBreakingBlock, "AfterPlayerCancelBreakBlock");
+        this.playerCraftSomething = new BaseEventManager<mc.PlayerCraftRecipeAfterEvent>(mc.world.afterEvents.playerCraftRecipe, "AfterPlayerCraftSomething");
+        this.playerCursorGetItem = new BaseEventManager<mc.PlayerCursorItemGrabAfterEvent>(mc.world.afterEvents.playerCursorItemGrab, "AfterPlayerCursorGetItem");
+        this.playerCursorDropItem = new BaseEventManager<mc.PlayerCursorItemReleaseAfterEvent>(mc.world.afterEvents.playerCursorItemRelease, "AfterPlayerCursorDropOrSetItem");
     }
 
     /**
@@ -680,12 +690,111 @@ class AfterEventsSimplified {
      * afterEventsSimplified.onWeatherChange((args) => {
      *      const { dimension, newWeather, previousWeather } = args
      * 
-     *      console.log(`En la dimension ${dimension.id} el clima ha pasado de ${previousWeather} a ${newWeather}.`);      
+     *      console.log(`En la dimension ${dimension.id} el clima ha pasado de ${previousWeather} a ${newWeather}.`);
      * });
      * ```
      */
     public onWeatherChange(callback: (args: mc.WeatherChangeAfterEvent) => void): void {
         this.weatherChange.register(callback);
+    }
+
+    /**
+     * Metodo auxiliar que ejecuta los eventos relacionados cuando un jugador comienza a minar un bloque de forma simplificada.
+     * @param {(args: mc.PlayerStartBreakingBlockAfterEvent) => void} callback Los parametros del evento relacionado.
+     * @returns {void}
+     * @author HaJuegos - 07-12-2026
+     * @afterEvent Método que detecta el evento después de que suceda. Obteniendo la información sin permitir modificarla en su mayoría.
+     * @public
+     * @example
+     * ```ts
+     * afterEventsSimplified.onPlyStartBreakBlock((args) => {
+     *      const { player: ply, block } = args
+     * 
+     *      console.log(`${ply.name} comenzo a minar el bloque ${block.typeId}.`);
+     * });
+     * ```
+     */
+    public onPlyStartBreakBlock(callback: (args: mc.PlayerStartBreakingBlockAfterEvent) => void): void {
+        this.playerStartBreakBlock.register(callback);
+    };
+
+    /**
+     * Metodo auxiliar que ejecuta los eventos relacionados cuando un jugador cancela la accion de minar un bloque de forma simplificada.
+     * @param {(args: mc.PlayerCancelBreakingBlockAfterEvent) => void} callback Los parametros del evento relacionado.
+     * @returns {void}
+     * @author HaJuegos - 07-12-2026
+     * @afterEvent Método que detecta el evento después de que suceda. Obteniendo la información sin permitir modificarla en su mayoría.
+     * @public
+     * @example
+     * ```ts
+     * afterEventsSimplified.onPlyCancelBreakBlock((args) => {
+     *      const { player: ply, block } = args
+     * 
+     *      console.log(`${ply.name} dejo de minar el bloque ${block.typeId}.`);
+     * });
+     * ```
+     */
+    public onPlyCancelBreakBlock(callback: (args: mc.PlayerCancelBreakingBlockAfterEvent) => void): void {
+        this.playerCancelBreakBlock.register(callback);
+    };
+
+    /**
+     * Metodo auxiliar que ejecuta los eventos relacionados despues de que un jugador craftea algo de forma simplificada.
+     * @param {(args: mc.PlayerCraftRecipeAfterEvent) => void} callback Los parametros del evento relacionado.
+     * @returns {void}
+     * @author HaJuegos - 07-12-2026
+     * @afterEvent Método que detecta el evento después de que suceda. Obteniendo la información sin permitir modificarla en su mayoría.
+     * @public
+     * @example
+     * ```ts
+     * afterEventsSimplified.onPlyCraftSomething((args) => {
+     *      const { player: ply, itemStack: item, block } = args;
+     *
+     *      console.log(`${ply.name} crafteo ${item?.typeId} en el bloque ${block?.typeId}.`);
+     * });
+     * ```
+     */
+    public onPlyCraftSomething(callback: (args: mc.PlayerCraftRecipeAfterEvent) => void): void {
+        this.playerCraftSomething.register(callback);
+    }
+
+    /**
+     * Metodo auxiliar que ejecuta los eventos relacionados cuando el cursor de un jugador agarra un item de forma simplificada.
+     * @param {(args: mc.PlayerCursorItemGrabAfterEvent) => void} callback Los parametros del evento relacionado.
+     * @returns {void}
+     * @author HaJuegos - 07-12-2026
+     * @afterEvent Método que detecta el evento después de que suceda. Obteniendo la información sin permitir modificarla en su mayoría.
+     * @public
+     * @example
+     * ```ts
+     * afterEventsSimplified.onPlyCursorGetItem((args) => {
+     *      const { player: ply, item } = args;
+     *
+     *       console.log(`${ply.name} agarro el item ${item.typeId} por medio de su cursor.`);
+     * });
+     * ```
+     */
+    public onPlyCursorGetItem(callback: (args: mc.PlayerCursorItemGrabAfterEvent) => void): void {
+        this.playerCursorGetItem.register(callback);
+    }
+
+    /**
+     * Metodo auxiliar que ejecuta los eventos relacionados cuando el cursor de un jugador dropea o pone un item de forma simplificada.
+     * @param {(args: mc.PlayerCursorItemReleaseAfterEvent) => void} callback Los parametros del evento relacionado.
+     * @returns {void}
+     * @author HaJuegos - 07-12-2026
+     * @afterEvent Método que detecta el evento después de que suceda. Obteniendo la información sin permitir modificarla en su mayoría.
+     * @public
+     * @example
+     * ```ts
+     * afterEventsSimplified.onPlyCursorDropOrSetItem((args) => {
+     *      const { player: ply, item } = args;
+     *
+     *       console.log(`${ply.name} solto o dejo en otro lado el item ${item.typeId} por medio de su cursor.`);
+     * });
+     */
+    public onPlyCursorDropOrSetItem(callback: (args: mc.PlayerCursorItemReleaseAfterEvent) => void): void {
+        this.playerCursorDropItem.register(callback);
     }
 }
 

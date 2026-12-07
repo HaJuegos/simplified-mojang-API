@@ -196,10 +196,10 @@ class WorldToolsSimplified {
      * @example
      * ```ts
      * // Esto obtiene y crea el objectivo en caso de no estar creado.
-     * const obj = worldToolsSimplified.getOrCreateScorebordObj('conteo', 'Conteo');
+     * const obj = worldToolsSimplified.getOrCreateScoreboardObj('conteo', 'Conteo');
      * ```
      */
-    public getOrCreateScorebordObj(idObj: string, nameDisplayObj?: string): mc.ScoreboardObjective | undefined {
+    public getOrCreateScoreboardObj(idObj: string, nameDisplayObj?: string): mc.ScoreboardObjective | undefined {
         const registrationTrace = new Error().stack;
 
         try {
@@ -229,7 +229,7 @@ class WorldToolsSimplified {
      * @example
      * ```ts
      * // Esto crea el objective en caso de no estar creado y luego, obtiene el score que tiene el jugador, en este caso sería 0.
-     * const score = worldToolsSimplified.getPlyScoreInObj(ply, 'conteo', 'Conteo');
+     * const score = worldToolsSimplified.getScoreInObj(ply, 'conteo', 'Conteo');
      * ```
      */
     public getScoreInObj(targetEntity: mc.Player | mc.Entity | string, idObj: string, nameDisplayObj?: string): number {
@@ -269,7 +269,7 @@ class WorldToolsSimplified {
      * @example
      * ```ts
      * // Este método realizará lo siguiente: En caso de que conteo no exista como objectivo, lo crea, luego, establece al jugador en concreto 1 en el objectivo y por último, devuelve dicho valor modificado.
-     * const newScore = worldToolsSimplified.changePlyScoreInObj(player, 'conteo', 'set', 1, 'Conteo');
+     * const newScore = worldToolsSimplified.changeScoreInObj(player, 'conteo', 'set', 1, 'Conteo');
      * ```
      */
     public changeScoreInObj(targetEntity: mc.Player | mc.Entity | string, idObj: string, changeMode: 'set' | 'add', newScore: number, nameDisplayObj?: string): number | undefined {
@@ -706,13 +706,13 @@ class WorldToolsSimplified {
             }
 
             if (params.color) {
-                const finalColor = (typeof params.color == 'string') ? worldToolsSimplified.convertHexToRGBA('finalColor') : params.color;
+                const finalColor = (typeof params.color == 'string') ? worldToolsSimplified.convertHexToRGBA(params.color) : params.color;
 
                 floatTxt.color = finalColor;
             }
 
             if (params.backGroundColor) {
-                const finalColor = (typeof params.backGroundColor == 'string') ? worldToolsSimplified.convertHexToRGBA('finalColor') : params.backGroundColor;
+                const finalColor = (typeof params.backGroundColor == 'string') ? worldToolsSimplified.convertHexToRGBA(params.backGroundColor) : params.backGroundColor;
 
                 floatTxt.backgroundColorOverride = finalColor;
             }
@@ -822,7 +822,7 @@ class WorldToolsSimplified {
 
     /**
      * Metodo auxiliar que cambia el estado de la dificultad en el mundo, dependiendo el argumento asignado.
-     * @param {boolean} state El nuevo estado que cambiara la opcion.
+     * @param {mc.Difficulty} state La nueva dificultad a establecer en el mundo.
      * @returns {void}
      * @author HaJuegos - 30-08-2026
      * @public

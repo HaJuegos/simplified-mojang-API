@@ -25,6 +25,22 @@ class DebugToolsSimplified {
     private playerActiveBoxes = new Map<string, Map<mc.Entity, debug.DebugBox>>();
 
     /**
+     * Variable global que permite una semantica correcta al cancelar watchdog.
+     * @type {boolean}
+     * @author HaJuegos - 07-12-2026
+     * @private
+     */
+    private watchdogTerminateCancel = false;
+
+    /**
+     * Variable global que valida si el evento de watchdog cancelado ya se registro inicialmente.
+     * @type {boolean}
+     * @author HaJuegos - 07-12-2026
+     * @private
+     */
+    private watchdogSubscribed = false;
+
+    /**
      * Eventos iniciales de la clase cuando es llamada o inicializada.
      * @constructor
      */
@@ -161,16 +177,23 @@ class DebugToolsSimplified {
     /**
      * Método que altera el estado de activo o desactivado del watchDogTerminate, en caso de lag spikes con scripts, para permitir el cierre o no del mundo o servidor cuando pase. Esto es solo recomendable usarlo en testeos, no se recomienda desactivarlo en mundos/servidores casuales o normales.
      * @param {boolean} newState El estado próximo a cambiar.
+     * @version 2 Cambio de nombre para que se entienda mejor que hace.
      * @author HaJuegos - 14-03-2026
      * @public
      * @example
      * ```ts
-     * debugToolsSimplified.watchDogState(false) // ya no habrá cierre por lag spikes o problemas con scripts
+     * debugToolsSimplified.setWatchdogTerminateCancel(false) // ya no habrá cierre por lag spikes o problemas con scripts
      * ```
      */
-    public watchDogState(newState: boolean): void {
+    public setWatchdogTerminateCancel(newState: boolean): void {
+        this.watchdogTerminateCancel = newState;
+
+        if (this.watchdogSubscribed) return;
+
+        this.watchdogSubscribed = true;
+
         mc.system.beforeEvents.watchdogTerminate.subscribe((arg) => {
-            arg.cancel = newState;
+            arg.cancel = this.watchdogTerminateCancel;
         });
     }
 }

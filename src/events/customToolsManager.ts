@@ -23,6 +23,21 @@ class CustomEventsSimplified {
     private activePlys = new Map<string, number>();
 
     /**
+     * Variable global que toma control de si ya se registro o no un sistema de fastitems inicialmente.
+     * @type {boolean}
+     * @author HaJuegos - 07-12-2026
+     * @private
+     */
+    private fastItemsRegistered = false;
+
+    /**
+     * Variable global de todos los items permitidos que usa el fastitems en formato de funcion para cambios dinamicos.
+     * @type {?() => mc.ItemStack[] | string[]}
+     * @private
+     */
+    private fastItemsProvider?: () => mc.ItemStack[] | string[];
+
+    /**
      * Eventos principales de la clase cuando es llamada o inicializada.
      * @constructor
      */
@@ -122,11 +137,17 @@ class CustomEventsSimplified {
      * ```
      */
     public fastItemsSystem(listOfItems: () => mc.ItemStack[] | string[]): void {
+        this.fastItemsProvider = listOfItems;
+
+        if (this.fastItemsRegistered) return;
+
+        this.fastItemsRegistered = true;
+
         beforeEventsSimplified.onUseItem((args) => {
             const ply = args.source;
             const item = args.itemStack;
             const currentSlot = ply.selectedSlotIndex;
-            const currentList = listOfItems();
+            const currentList = this.fastItemsProvider?.() ?? [];
             const isItemValid = currentList.some((listItem) => {
                 if (typeof listItem == "string") {
                     return item.typeId.includes(listItem);
@@ -293,11 +314,12 @@ class CustomEventsSimplified {
                     }
                 }
             }
+
+            return false;
         } catch (e) {
             CatLogHandler.handleError(e, 'plyHasItems', registrationTrace);
+            return false;
         }
-
-        return false;
     }
 
     /**
@@ -427,6 +449,10 @@ class CustomEventsSimplified {
             const mnsMs = (initialMns || 0) * 60000;
             const scndsMs = (initialScnds || 0) * 1000;
             const totalRequestedMs = hrsMs + mnsMs + scndsMs;
+
+            if (totalRequestedMs <= 0) {
+                throw new Error(`La duracion del timer "${timerId}" inicialmente debe ser mayor a 0.`);
+            }
 
             let endTime = sourcePly.getDynamicProperty(propKey) as number | undefined;
 
@@ -668,7 +694,7 @@ class CustomEventsSimplified {
      *      ply: source, // Jugador en concreto
      *      invType: 'inv', // Inventario a cambiar
      *      lockMethod: mc.ItemLockMode.Inventory, // Tipo de bloqueo a realizar a los items
-     *      keepInDeath: true, // Se asigna la propiedad 'keepInDeath' adicionalmente
+     *      keepOnDeath: true, // Se asigna la propiedad 'keepOnDeath' adicionalmente
      *      itemsSelection: {
      *          randomSlots: {
      *              minSlots: 1,
@@ -684,7 +710,7 @@ class CustomEventsSimplified {
         const registrationTrace = new Error().stack;
 
         try {
-            const { ply, invType, lockMethod, keepInDeath, itemsSelection } = params;
+            const { ply, invType, lockMethod, keepOnDeath, itemsSelection } = params;
             const inv = ply.getComponent(mc.EntityComponentTypes.Inventory)?.container as mc.Container;
             const armorInv = ply.getComponent(mc.EntityComponentTypes.Equippable) as mc.EntityEquippableComponent;
 
@@ -771,8 +797,8 @@ class CustomEventsSimplified {
 
                 item.lockMode = lockMethod;
 
-                if (keepInDeath != undefined) {
-                    item.keepOnDeath = keepInDeath;
+                if (keepOnDeath != undefined) {
+                    item.keepOnDeath = keepOnDeath;
                 }
 
                 if (type == 'inv') {
@@ -799,12 +825,18 @@ class CustomEventsSimplified {
      *     targetPlys: ply,
      *     location: ply.location,
      *     dimension: ply.dimension,
-     *     // Este parametro puede ser un icono con forma y colores vanilla o sino, una textura custom.
-     *     iconTexture: {
-     *         path: 'textura.png',
-     *         iconWidth: 1,
-     *         iconHeight: 1
-     *     }
+     *     // Este parametro puede ser un icono con forma y colores vanilla o sino, una textura custom y tambien, dependiendo la distancia del jugador.
+     *     iconTexture: [
+     *          {
+     *              minDistance: 0,
+     *              maxDistance: 20,
+     *              setTexture: {
+     *                  path: 'textura.png',
+     *                  iconWidth: 1,
+     *                  iconHeight: 1
+     *              }
+     *          }
+     *      ]
      * }
      * 
      * customEventsManager.createCustomWayPoint(customWayPoint);

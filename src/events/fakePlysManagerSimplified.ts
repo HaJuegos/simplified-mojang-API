@@ -26,6 +26,14 @@ class FakePlysManager {
     private isPlaced: boolean = false;
 
     /**
+     * Variable global que controla si ya se registro el evento inicialmente de los fakePlys GameTest.
+     * @type {boolean}
+     * @author HaJuegos - 07-12-2026
+     * @private
+     */
+    private testRegistered: boolean = false;
+
+    /**
      * Eventos iniciales de la clase cuando es inicializada o llamada.
      * @constructor
      */
@@ -38,6 +46,10 @@ class FakePlysManager {
      * @private
      */
     private registerMainGametest(): void {
+        if (this.testRegistered) return;
+
+        this.testRegistered = true;
+
         const registrationTrace = new Error().stack;
 
         gametest.register('ha', 'fakeplys', (args) => {
@@ -72,6 +84,10 @@ class FakePlysManager {
         const registrationTrace = new Error().stack;
 
         try {
+            if (!namePly || /["\\]/.test(namePly)) {
+                throw new Error('namePly es invalido. (Prueba a ponerle un nombre a tu jugador falso o que no tenga caracteres raros)');
+            }
+
             this.registerMainGametest();
 
             if (!this.isPlaced) {

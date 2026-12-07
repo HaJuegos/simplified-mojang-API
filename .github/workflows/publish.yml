@@ -19,7 +19,7 @@ jobs:
             - name: Configurar pnpm
               uses: pnpm/action-setup@v4
               with:
-                  version: 12.15.0
+                  version: 12.26.0
 
             - name: Configurar Node.js
               uses: actions/setup-node@v4
@@ -39,6 +39,9 @@ jobs:
 
             - name: Compilar
               run: pnpm build
+
+            - name: Verificar que no hay cambios inesperados
+              run: git diff --exit-code -- src package.json tsconfig.json README.md scripts
 
             - name: Publicar en NPM
               run: npm publish --provenance --access public --tag latest

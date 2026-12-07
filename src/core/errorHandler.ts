@@ -15,7 +15,7 @@ export class CatLogHandler {
      * @static
      */
     public static handleError(e: any, ctxName: string, registrationTrace?: string): void {
-        const error = e as Error;
+        const error = e instanceof Error ? e : new Error(String(e));
 
         let isInfoLevel = false;
         let logMessage = `\n§c=== [CATLOG ERROR] ===§r\n`;
@@ -33,7 +33,12 @@ export class CatLogHandler {
             isInfoLevel = true;
         }
 
-        const execStack = error.stack?.split('\n').find(line => line.includes('at ') && !line.includes('BaseEventManager') && !line.includes('CatlogErrorHandler') && !line.includes('WorldToolsSimplified'));
+        const execStack = error.stack?.split('\n').find(line =>
+            line.includes('at ') &&
+            !line.includes('BaseEventManager') &&
+            !line.includes('CatLogHandler') &&
+            !line.includes('WorldToolsSimplified')
+        );
 
         if (execStack) {
             logMessage += `§4[Fallo exacto]:§r ${execStack.trim()}\n`;
@@ -42,7 +47,14 @@ export class CatLogHandler {
         if (registrationTrace) {
             const cleanTrace = registrationTrace
                 .split('\n')
-                .filter(line => line.includes('at ') && !line.includes('__require') && !line.includes('<anonymous>') && !line.includes('BaseEventManager') && !line.includes('CatlogErrorHandler') && !line.includes('WorldToolsSimplified'))
+                .filter(line =>
+                    line.includes('at ') &&
+                    !line.includes('__require') &&
+                    !line.includes('<anonymous>') &&
+                    !line.includes('BaseEventManager') &&
+                    !line.includes('CatLogHandler') &&
+                    !line.includes('WorldToolsSimplified')
+                )
                 .map(line => `  -> ${line.trim()}`)
                 .join('\n');
 
