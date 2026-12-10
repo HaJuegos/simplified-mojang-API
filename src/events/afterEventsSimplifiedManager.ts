@@ -3,88 +3,66 @@ import * as mc from "@minecraft/server";
 import { BaseEventManager } from "../core/eventsManager";
 
 /**
+ * Tipado generico general para obtener los argumentos del evento de un evento vanilla.
+ * @template {keyof mc.WorldAfterEvents} K Valores vanillas a considerar.
+ * @author HaJuegos - 08-12-2026
+ */
+type EventsArgsType<K extends keyof mc.WorldAfterEvents> = Parameters<Parameters<mc.WorldAfterEvents[K]["subscribe"]>[0]>[0];
+
+/**
+ * Funcion principal auxiliar que crea automaticamente el bundle de los eventos custom con templates genericos en sus llamadas.
+ * @param {K} key Nombre del evento vanilla a crear.
+ * @param {string} name Nombre simplificado del evento a crear.
+ * @template {keyof mc.WorldAfterEvents} K Valor generico a considerar.
+ * @returns {BaseEventManager<EventsArgsType<K>>} Devuelve el bundle definido dependiendo el evento seleccionado generico.
+ * @author HaJuegos - 08-12-2026 
+ */
+const createEvent = <K extends keyof mc.WorldAfterEvents>(key: K, name: string) => {
+    return new BaseEventManager<EventsArgsType<K>>(mc.world.afterEvents[key] as never, name);
+};
+
+/**
  * Clase principal que maneja los eventos after de forma simplificada para mejor manejo de errores.
  * @class AfterEventsSimplified
+ * @version 2 - Simplificacion de la clase para hacerlo mas manejable.
  * @author HaJuegos - 11-03-2026
  */
 class AfterEventsSimplified {
-    private entityDieManager: BaseEventManager<mc.EntityDieAfterEvent>;
-    private playerSpawnManager: BaseEventManager<mc.PlayerSpawnAfterEvent>;
-    private worldLoadManager: BaseEventManager<mc.WorldLoadAfterEvent>;
-    private chatSendManager: BaseEventManager<mc.ChatSendAfterEvent>;
-    private itemUseManager: BaseEventManager<mc.ItemUseAfterEvent>;
-    private explosionManager: BaseEventManager<mc.ExplosionAfterEvent>;
-    private onProjectileHitEntityManager: BaseEventManager<mc.ProjectileHitEntityAfterEvent>;
-    private onProjectileHitBlockManager: BaseEventManager<mc.ProjectileHitBlockAfterEvent>;
-    private onHitEntityManager: BaseEventManager<mc.EntityHitEntityAfterEvent>;
-    private onEntityHurtManager: BaseEventManager<mc.EntityHurtAfterEvent>;
-    private onHealthEntityChangeManager: BaseEventManager<mc.EntityHealthChangedAfterEvent>;
-    private onChangeDimensionManager: BaseEventManager<mc.PlayerDimensionChangeAfterEvent>;
-    private interactEntityManager: BaseEventManager<mc.PlayerInteractWithEntityAfterEvent>;
-    private interactBlockManager: BaseEventManager<mc.PlayerInteractWithBlockAfterEvent>;
-    private entitySpawnsManager: BaseEventManager<mc.EntitySpawnAfterEvent>;
-    private effectAddManager: BaseEventManager<mc.EffectAddAfterEvent>;
-    private placeBlockManager: BaseEventManager<mc.PlayerPlaceBlockAfterEvent>;
-    private breakBlockManager: BaseEventManager<mc.PlayerBreakBlockAfterEvent>;
-    private dataEventsManager: BaseEventManager<mc.DataDrivenEntityTriggerAfterEvent>;
-    private changeInvManager: BaseEventManager<mc.PlayerInventoryItemChangeAfterEvent>;
-    private onGetItem: BaseEventManager<mc.EntityItemPickupAfterEvent>;
-    private onDropItem: BaseEventManager<mc.EntityItemDropAfterEvent>;
-    private playerJoinsManager: BaseEventManager<mc.PlayerJoinAfterEvent>;
-    private playerLeavesManager: BaseEventManager<mc.PlayerLeaveAfterEvent>;
-    private entityLoadWorld: BaseEventManager<mc.EntityLoadAfterEvent>;
-    private entityHealh: BaseEventManager<mc.EntityHealAfterEvent>;
-    private entityRemove: BaseEventManager<mc.EntityRemoveAfterEvent>;
-    private entityTamed: BaseEventManager<mc.EntityTamedAfterEvent>;
-    private soundCompleted: BaseEventManager<mc.SoundCompletedAfterEvent>;
-    private weatherChange: BaseEventManager<mc.WeatherChangeAfterEvent>;
-    private playerStartBreakBlock: BaseEventManager<mc.PlayerStartBreakingBlockAfterEvent>;
-    private playerCancelBreakBlock: BaseEventManager<mc.PlayerCancelBreakingBlockAfterEvent>;
-    private playerCraftSomething: BaseEventManager<mc.PlayerCraftRecipeAfterEvent>;
-    private playerCursorGetItem: BaseEventManager<mc.PlayerCursorItemGrabAfterEvent>;
-    private playerCursorDropItem: BaseEventManager<mc.PlayerCursorItemReleaseAfterEvent>;
-
-    /**
-     * Eventos que se inicializan cuando la clase es llamada o inicializada.
-     * @constructor
-     */
-    constructor () {
-        this.entityDieManager = new BaseEventManager<mc.EntityDieAfterEvent>(mc.world.afterEvents.entityDie, "AfterEntityDie");
-        this.playerSpawnManager = new BaseEventManager<mc.PlayerSpawnAfterEvent>(mc.world.afterEvents.playerSpawn, "AfterPlayerSpawn");
-        this.worldLoadManager = new BaseEventManager<mc.WorldLoadAfterEvent>(mc.world.afterEvents.worldLoad, "AfterWorldLoad");
-        this.chatSendManager = new BaseEventManager<mc.ChatSendAfterEvent>(mc.world.afterEvents.chatSend, "AfterChatSend");
-        this.itemUseManager = new BaseEventManager<mc.ItemUseAfterEvent>(mc.world.afterEvents.itemUse, "AfterItemUse");
-        this.explosionManager = new BaseEventManager<mc.ExplosionAfterEvent>(mc.world.afterEvents.explosion, "AfterExplodes");
-        this.onProjectileHitEntityManager = new BaseEventManager<mc.ProjectileHitEntityAfterEvent>(mc.world.afterEvents.projectileHitEntity, "AfterProyectileHitEntity");
-        this.onProjectileHitBlockManager = new BaseEventManager<mc.ProjectileHitBlockAfterEvent>(mc.world.afterEvents.projectileHitBlock, "AfterProyectileHitBlock");
-        this.onHitEntityManager = new BaseEventManager<mc.EntityHitEntityAfterEvent>(mc.world.afterEvents.entityHitEntity, "AfterHitEntity");
-        this.onEntityHurtManager = new BaseEventManager<mc.EntityHurtAfterEvent>(mc.world.afterEvents.entityHurt, "AfterHurtEntity");
-        this.onHealthEntityChangeManager = new BaseEventManager<mc.EntityHealthChangedAfterEvent>(mc.world.afterEvents.entityHealthChanged, "AfterHealthChangeEntity");
-        this.onChangeDimensionManager = new BaseEventManager<mc.PlayerDimensionChangeAfterEvent>(mc.world.afterEvents.playerDimensionChange, "AfterChangeDimension");
-        this.interactEntityManager = new BaseEventManager<mc.PlayerInteractWithEntityAfterEvent>(mc.world.afterEvents.playerInteractWithEntity, "AfterInteractEntity");
-        this.interactBlockManager = new BaseEventManager<mc.PlayerInteractWithBlockAfterEvent>(mc.world.afterEvents.playerInteractWithBlock, "AfterInteractBlock");
-        this.entitySpawnsManager = new BaseEventManager<mc.EntitySpawnAfterEvent>(mc.world.afterEvents.entitySpawn, "AfterEntitySpawns");
-        this.effectAddManager = new BaseEventManager<mc.EffectAddAfterEvent>(mc.world.afterEvents.effectAdd, "AfterEffectAdd");
-        this.placeBlockManager = new BaseEventManager<mc.PlayerPlaceBlockAfterEvent>(mc.world.afterEvents.playerPlaceBlock, "AfterPlaceBlock");
-        this.breakBlockManager = new BaseEventManager<mc.PlayerBreakBlockAfterEvent>(mc.world.afterEvents.playerBreakBlock, "AfterBreakBlock");
-        this.dataEventsManager = new BaseEventManager<mc.DataDrivenEntityTriggerAfterEvent>(mc.world.afterEvents.dataDrivenEntityTrigger, "AfterDataEvents");
-        this.changeInvManager = new BaseEventManager<mc.PlayerInventoryItemChangeAfterEvent>(mc.world.afterEvents.playerInventoryItemChange, "AfterInvChangeOnPly");
-        this.onGetItem = new BaseEventManager<mc.EntityItemPickupAfterEvent>(mc.world.afterEvents.entityItemPickup, "AfterEntityPickItem");
-        this.onDropItem = new BaseEventManager<mc.EntityItemDropAfterEvent>(mc.world.afterEvents.entityItemDrop, "AfterEntityDropItem");
-        this.playerJoinsManager = new BaseEventManager<mc.PlayerJoinAfterEvent>(mc.world.afterEvents.playerJoin, "AfterPlayerJoins");
-        this.playerLeavesManager = new BaseEventManager<mc.PlayerLeaveAfterEvent>(mc.world.afterEvents.playerLeave, "AfterPlayerLeaves");
-        this.entityLoadWorld = new BaseEventManager<mc.EntityLoadAfterEvent>(mc.world.afterEvents.entityLoad, "AfterEntityLoadInWorld");
-        this.entityHealh = new BaseEventManager<mc.EntityHealAfterEvent>(mc.world.afterEvents.entityHeal, "AfterEntityHealing");
-        this.entityRemove = new BaseEventManager<mc.EntityRemoveAfterEvent>(mc.world.afterEvents.entityRemove, "AfterEntityRemove");
-        this.entityTamed = new BaseEventManager<mc.EntityTamedAfterEvent>(mc.world.afterEvents.entityTamed, "AfterEntityTamed");
-        this.soundCompleted = new BaseEventManager<mc.SoundCompletedAfterEvent>(mc.world.afterEvents.soundCompleted, "AfterSoundFinish");
-        this.weatherChange = new BaseEventManager<mc.WeatherChangeAfterEvent>(mc.world.afterEvents.weatherChange, "AfterWeatherChange");
-        this.playerStartBreakBlock = new BaseEventManager<mc.PlayerStartBreakingBlockAfterEvent>(mc.world.afterEvents.playerStartBreakingBlock, "AfterPlayerStartBreakBlock");
-        this.playerCancelBreakBlock = new BaseEventManager<mc.PlayerCancelBreakingBlockAfterEvent>(mc.world.afterEvents.playerCancelBreakingBlock, "AfterPlayerCancelBreakBlock");
-        this.playerCraftSomething = new BaseEventManager<mc.PlayerCraftRecipeAfterEvent>(mc.world.afterEvents.playerCraftRecipe, "AfterPlayerCraftSomething");
-        this.playerCursorGetItem = new BaseEventManager<mc.PlayerCursorItemGrabAfterEvent>(mc.world.afterEvents.playerCursorItemGrab, "AfterPlayerCursorGetItem");
-        this.playerCursorDropItem = new BaseEventManager<mc.PlayerCursorItemReleaseAfterEvent>(mc.world.afterEvents.playerCursorItemRelease, "AfterPlayerCursorDropOrSetItem");
-    }
+    private entityDieManager = createEvent("entityDie", "AfterEntityDie");
+    private playerSpawnManager = createEvent("playerSpawn", "AfterPlayerSpawn");
+    private worldLoadManager = createEvent("worldLoad", "AfterWorldLoad");
+    private chatSendManager = createEvent("chatSend", "AfterChatSend");
+    private itemUseManager = createEvent("itemUse", "AfterItemUse");
+    private explosionManager = createEvent("explosion", "AfterExplodes");
+    private onProjectileHitEntityManager = createEvent("projectileHitEntity", "AfterProyectileHitEntity");
+    private onProjectileHitBlockManager = createEvent("projectileHitBlock", "AfterProyectileHitBlock");
+    private onHitEntityManager = createEvent("entityHitEntity", "AfterHitEntity");
+    private onEntityHurtManager = createEvent("entityHurt", "AfterHurtEntity");
+    private onHealthEntityChangeManager = createEvent("entityHealthChanged", "AfterHealthChangeEntity");
+    private onChangeDimensionManager = createEvent("playerDimensionChange", "AfterChangeDimension");
+    private interactEntityManager = createEvent("playerInteractWithEntity", "AfterInteractEntity");
+    private interactBlockManager = createEvent("playerInteractWithBlock", "AfterInteractBlock");
+    private entitySpawnsManager = createEvent("entitySpawn", "AfterEntitySpawns");
+    private effectAddManager = createEvent("effectAdd", "AfterEffectAdd");
+    private placeBlockManager = createEvent("playerPlaceBlock", "AfterPlaceBlock");
+    private breakBlockManager = createEvent("playerBreakBlock", "AfterBreakBlock");
+    private dataEventsManager = createEvent("dataDrivenEntityTrigger", "AfterDataEvents");
+    private changeInvManager = createEvent("playerInventoryItemChange", "AfterInvChangeOnPly");
+    private onGetItem = createEvent("entityItemPickup", "AfterEntityPickItem");
+    private onDropItem = createEvent("entityItemDrop", "AfterEntityDropItem");
+    private playerJoinsManager = createEvent("playerJoin", "AfterPlayerJoins");
+    private playerLeavesManager = createEvent("playerLeave", "AfterPlayerLeaves");
+    private entityLoadWorld = createEvent("entityLoad", "AfterEntityLoadInWorld");
+    private entityHealh = createEvent("entityHeal", "AfterEntityHealing");
+    private entityRemove = createEvent("entityRemove", "AfterEntityRemove");
+    private entityTamed = createEvent("entityTamed", "AfterEntityTamed");
+    private soundCompleted = createEvent("soundCompleted", "AfterSoundFinish");
+    private weatherChange = createEvent("weatherChange", "AfterWeatherChange");
+    private playerStartBreakBlock = createEvent("playerStartBreakingBlock", "AfterPlayerStartBreakBlock");
+    private playerCancelBreakBlock = createEvent("playerCancelBreakingBlock", "AfterPlayerCancelBreakBlock");
+    private playerCraftSomething = createEvent("playerCraftRecipe", "AfterPlayerCraftSomething");
+    private playerCursorGetItem = createEvent("playerCursorItemGrab", "AfterPlayerCursorGetItem");
+    private playerCursorDropItem = createEvent("playerCursorItemRelease", "AfterPlayerCursorDropOrSetItem");
 
     /**
      * Método auxiliar que ejecuta los eventos relacionado cuando una entidad muere de forma simplificada.

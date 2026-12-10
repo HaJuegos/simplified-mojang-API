@@ -1,4 +1,18 @@
-# 🛠️ Simplified Mojang API
+<h1 align="center">Simplified Mojang API</h1>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/HaJuegos/simplified-mojang-API/refs/heads/main/.github/imgs/logo.png" alt="Simplified Mojang API" width="400">
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/simplified-mojang-api"><img src="https://img.shields.io/npm/v/simplified-mojang-api?label=npm%20version" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/simplified-mojang-api"><img src="https://img.shields.io/npm/dm/simplified-mojang-api?label=downloads" alt="npm downloads"></a>
+  <a href="https://t.me/hacattoshub"><img src="https://img.shields.io/badge/Telegram-Group-26A5E4?logo=telegram&logoColor=white" alt="Telegram group"></a>
+  <a href="https://discord.gg/mqEUfKbShg"><img src="https://img.shields.io/badge/discord-alt-5865F2?logo=discord&logoColor=white" alt="Discord alt"></a>
+  <a href="https://github.com/HaJuegos/simplified-mojang-API/stargazers"><img src="https://img.shields.io/github/stars/HaJuegos/simplified-mojang-API?style=flat&logo=github&label=stars" alt="GitHub stars"></a>
+</p>
+
+A simple tool that makes it easier to use the Mojang scripting API for Minecraft Bedrock, by providing pre-built and simplified classes.
 
 > [!WARNING]
 > ⚠️ **WORK IN PROGRESS!** ⚠️
@@ -7,8 +21,6 @@
 > [!WARNING]
 > 🌐 **COMMENTS IN SPANISH!** 🌐
 > All code comments in this repository are written in **Spanish** and I do not plan to translate them. Identifiers, documentation and public API names are in English.
-
-A simple tool that makes it easier to use the Mojang scripting API for Minecraft Bedrock, by providing pre-built and simplified classes.
 
 ## What is this?
 

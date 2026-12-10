@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.73] - 2026-12-10
+
+### Added
+
+- Updated the logic to match MC version 27.70.
+- Simplified the calls and declarations of vanilla After and Before events in the main classes for better organization.
+- Improved the appearance of the final README with a new logo.
+
 ## [0.0.72] - 2026-12-07
 
 ### Added

@@ -3,50 +3,47 @@ import * as mc from "@minecraft/server";
 import { BaseEventManager } from "../core/eventsManager";
 
 /**
+ * Tipado generico general para obtener los argumentos del evento de un evento vanilla.
+ * @template {keyof mc.WorldAfterEvents} K Valores vanillas a considerar.
+ * @author HaJuegos - 08-12-2026
+ */
+type EventsArgsType<E extends { subscribe: (...args: any[]) => any; }> = Parameters<Parameters<E["subscribe"]>[0]>[0];
+
+/**
+ * Funcion principal auxiliar que crea automaticamente el bundle de los eventos custom con templates genericos en sus llamadas.
+ * @param {E} event Nombre del evento vanilla a crear.
+ * @param {string} name Nombre simplificado del evento a crear.
+ * @template {{ subscribe: (...args: any[]) => any }} E Valor generico a considerar.
+ * @returns {BaseEventManager<EventsArgsType<E>>} Devuelve el bundle definido dependiendo el evento seleccionado generico.
+ * @author HaJuegos - 08-12-2026 
+ */
+const createEvent = <E extends { subscribe: (...args: any[]) => any; }>(event: E, name: string) => {
+    return new BaseEventManager<EventsArgsType<E>>(event as never, name);
+};
+
+/**
  * Clase principal que maneja los eventos before de forma simplificada para mejor manejo de errores.
  * @class BeforeEventsSimplified
+ * @version 2 - Simplificacion de la clase para hacerlo mas manejable.
  * @author HaJuegos - 11-03-2026
  */
 class BeforeEventsSimplified {
-    private startUpManager: BaseEventManager<mc.StartupEvent>;
-    private shutDownManager: BaseEventManager<mc.ShutdownEvent>;
-    private interactBlockManager: BaseEventManager<mc.PlayerInteractWithBlockBeforeEvent>;
-    private chatSendManager: BaseEventManager<mc.ChatSendBeforeEvent>;
-    private itemUseManager: BaseEventManager<mc.ItemUseBeforeEvent>;
-    private explosionManager: BaseEventManager<mc.ExplosionBeforeEvent>;
-    private interactEntityManager: BaseEventManager<mc.PlayerInteractWithEntityBeforeEvent>;
-    private effectAddManager: BaseEventManager<mc.EffectAddBeforeEvent>;
-    private placeBlockManager: BaseEventManager<mc.PlayerPlaceBlockBeforeEvent>;
-    private breakBlockManager: BaseEventManager<mc.PlayerBreakBlockBeforeEvent>;
-    private entityHurtManager: BaseEventManager<mc.EntityHurtBeforeEvent>;
-    private entityItemPickUpManager: BaseEventManager<mc.EntityItemPickupBeforeEvent>;
-    private entityHealing: BaseEventManager<mc.EntityHealBeforeEvent>;
-    private entityRemove: BaseEventManager<mc.EntityRemoveBeforeEvent>;
-    private entityTamed: BaseEventManager<mc.EntityTamedBeforeEvent>;
-    private weatherChange: BaseEventManager<mc.WeatherChangeBeforeEvent>;
-
-    /**
-     * Eventos que se inicializan cuando la clase es llamada o inicializada.
-     * @constructor
-     */
-    constructor () {
-        this.startUpManager = new BaseEventManager<mc.StartupEvent>(mc.system.beforeEvents.startup, "BeforeStartup");
-        this.shutDownManager = new BaseEventManager<mc.ShutdownEvent>(mc.system.beforeEvents.shutdown, "BeforeShutdown");
-        this.interactBlockManager = new BaseEventManager<mc.PlayerInteractWithBlockBeforeEvent>(mc.world.beforeEvents.playerInteractWithBlock, "BeforeInteractBlock");
-        this.chatSendManager = new BaseEventManager<mc.ChatSendBeforeEvent>(mc.world.beforeEvents.chatSend, "BeforeChatSend");
-        this.itemUseManager = new BaseEventManager<mc.ItemUseBeforeEvent>(mc.world.beforeEvents.itemUse, "BeforeItemUse");
-        this.explosionManager = new BaseEventManager<mc.ExplosionBeforeEvent>(mc.world.beforeEvents.explosion, "BeforeExplodes");
-        this.interactEntityManager = new BaseEventManager<mc.PlayerInteractWithEntityBeforeEvent>(mc.world.beforeEvents.playerInteractWithEntity, "BeforeInteractEntity");
-        this.effectAddManager = new BaseEventManager<mc.EffectAddBeforeEvent>(mc.world.beforeEvents.effectAdd, "BeforeAddEffect");
-        this.placeBlockManager = new BaseEventManager<mc.PlayerPlaceBlockBeforeEvent>(mc.world.beforeEvents.playerPlaceBlock, "BeforePlayerPlaceBlock");
-        this.breakBlockManager = new BaseEventManager<mc.PlayerBreakBlockBeforeEvent>(mc.world.beforeEvents.playerBreakBlock, "BeforePlayerBreakBlock");
-        this.entityHurtManager = new BaseEventManager<mc.EntityHurtBeforeEvent>(mc.world.beforeEvents.entityHurt, "BeforeEtntityHurt");
-        this.entityItemPickUpManager = new BaseEventManager<mc.EntityItemPickupBeforeEvent>(mc.world.beforeEvents.entityItemPickup, "BeforeEntityItemPickup");
-        this.entityHealing = new BaseEventManager<mc.EntityHealBeforeEvent>(mc.world.beforeEvents.entityHeal, "BeforeEntityHealing");
-        this.entityRemove = new BaseEventManager<mc.EntityRemoveBeforeEvent>(mc.world.beforeEvents.entityRemove, "BeforeEntityRemove");
-        this.entityTamed = new BaseEventManager<mc.EntityTamedBeforeEvent>(mc.world.beforeEvents.entityTamed, "BeforeEntityTamed");
-        this.weatherChange = new BaseEventManager<mc.WeatherChangeBeforeEvent>(mc.world.beforeEvents.weatherChange, "BeforeWeatherChange");
-    }
+    private startUpManager = createEvent(mc.system.beforeEvents.startup, "BeforeStartup");
+    private shutDownManager = createEvent(mc.system.beforeEvents.shutdown, "BeforeShutdown");
+    private interactBlockManager = createEvent(mc.world.beforeEvents.playerInteractWithBlock, "BeforeInteractBlock");
+    private chatSendManager = createEvent(mc.world.beforeEvents.chatSend, "BeforeChatSend");
+    private itemUseManager = createEvent(mc.world.beforeEvents.itemUse, "BeforeItemUse");
+    private explosionManager = createEvent(mc.world.beforeEvents.explosion, "BeforeExplodes");
+    private interactEntityManager = createEvent(mc.world.beforeEvents.playerInteractWithEntity, "BeforeInteractEntity");
+    private effectAddManager = createEvent(mc.world.beforeEvents.effectAdd, "BeforeAddEffect");
+    private placeBlockManager = createEvent(mc.world.beforeEvents.playerPlaceBlock, "BeforePlayerPlaceBlock");
+    private breakBlockManager = createEvent(mc.world.beforeEvents.playerBreakBlock, "BeforePlayerBreakBlock");
+    private entityHurtManager = createEvent(mc.world.beforeEvents.entityHurt, "BeforeEtntityHurt");
+    private entityItemPickUpManager = createEvent(mc.world.beforeEvents.entityItemPickup, "BeforeEntityItemPickup");
+    private entityHealing = createEvent(mc.world.beforeEvents.entityHeal, "BeforeEntityHealing");
+    private entityRemove = createEvent(mc.world.beforeEvents.entityRemove, "BeforeEntityRemove");
+    private entityTamed = createEvent(mc.world.beforeEvents.entityTamed, "BeforeEntityTamed");
+    private weatherChange = createEvent(mc.world.beforeEvents.weatherChange, "BeforeWeatherChange");
 
     /**
      * Método auxiliar que ejecuta los eventos relacionados cuando el add-on se carga por primera vez
