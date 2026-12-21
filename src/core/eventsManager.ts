@@ -30,7 +30,7 @@ export class BaseEventManager<T> {
      * @author HaJuegos - 07-12-2026
      * @private
      */
-    private dispatcher?: (args: T) => void;
+    private dispatcher: ((args: T) => void) | undefined;
 
     /**
      * Argumentos principales para instanciar un evento base creado con eventos relacionales.
@@ -52,7 +52,7 @@ export class BaseEventManager<T> {
     public register(callback: (args: T) => void): void {
         const registrationTrace = new Error().stack;
 
-        this.callbacks.push({ fn: callback, trace: registrationTrace });
+        this.callbacks.push({ fn: callback, ...(registrationTrace && { trace: registrationTrace }) });
 
         if (!this.isSub) {
             this.isSub = true;

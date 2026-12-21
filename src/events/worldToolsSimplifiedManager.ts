@@ -322,7 +322,7 @@ class WorldToolsSimplified {
                 obj = scoreboard.addObjective(idObj, nameDisplayObj);
             }
 
-            scoreboard.setObjectiveAtDisplaySlot(displaySlot, { objective: obj, sortOrder: order });
+            scoreboard.setObjectiveAtDisplaySlot(displaySlot, { objective: obj, ...(order !== undefined && { sortOrder: order }) });
         } catch (e) {
             CatLogHandler.handleError(e, 'setObjInDisplay', registrationTrace);
         }

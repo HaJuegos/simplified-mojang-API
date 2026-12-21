@@ -14,6 +14,8 @@
 
 A simple tool that makes it easier to use the Mojang scripting API for Minecraft Bedrock, by providing pre-built and simplified classes.
 
+---
+
 > [!WARNING]
 > ⚠️ **WORK IN PROGRESS!** ⚠️
 > This repository is constantly evolving and undergoing active updates, so some features or simplified methods may be missing or not yet implemented. Please keep this in mind when using it!
@@ -25,6 +27,8 @@ A simple tool that makes it easier to use the Mojang scripting API for Minecraft
 ## What is this?
 
 It's an informal or professional repository designed to simplify the logic of the native `@minecraft/server` module by integrating various pre-built classes and methods to save time and reduce code, as well as tools I've customized myself for use in any add-on.
+
+---
 
 ## Install:
 
@@ -48,6 +52,8 @@ This package declares the following **peer dependencies**, so make sure they are
 - `@minecraft/server-gametest`
 - `@minecraft/debug-utilities`
 - `@minecraft/vanilla-data`
+
+---
 
 ## Build Setup:
 
@@ -121,6 +127,8 @@ or
 pnpm watch
 ```
 
+---
+
 ## Available Modules
 
 The API is split up into several handy modules to fit whatever your development workflow needs. Here is what's currently available out of the box:
@@ -147,6 +155,8 @@ Each module comes packed with different methods for your daily coding routine. H
 - **`debugToolsSimplified`**: Custom and simplified wrappers for the `debug-utilities` module to make visual debugging a lot easier for developers.
 - **`fakePlysSimplified`**: Clever wrappers for the `server-gametest` module to make spawning and managing simulated entities/players a breeze. Mostly focused on helping you test multiplayer features solo with fake players.
 - **`worldToolsSimplified`**: Your go-to toolbox for `server.world` and `server.system`. It brings cleaner shortcuts and universal tools for everyday tasks, making your coding loop way faster and straightforward.
+
+---
 
 ## API Examples:
 
@@ -214,6 +224,8 @@ const paramsTimer: CustomTimerParam = {
 // Starts the timer for the player. HEADS UP: this is an under-the-hood timer so it's invisible by default. To show it on a UI, use events like onSecondPass.
 customEventsManager.startTimerLocal(paramsTimer);
 ```
+
+---
 
 ## Contributing
 

@@ -7,7 +7,6 @@ import { CatLogHandler } from '../core/errorHandler';
 
 import { beforeEventsSimplified } from './beforeEventsSimplifiedManager';
 import { worldToolsSimplified } from './worldToolsSimplifiedManager';
-import { afterEventsSimplified } from './afterEventsSimplifiedManager';
 
 /**
  * Clase que contiene todos los metodos de mecánicas universales usadas en sus add-ons.
@@ -384,13 +383,13 @@ class CustomEventsSimplified {
             for (let i = randomSlots.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
 
-                [randomSlots[i], randomSlots[j]] = [randomSlots[j], randomSlots[i]];
+                [randomSlots[i], randomSlots[j]] = [randomSlots[j]!, randomSlots[i]!];
             }
 
             for (let i = 0; i < validItems.length; i++) {
-                const targetSlot = randomSlots[i];
+                const targetSlot = randomSlots[i]!;
 
-                inv.setItem(targetSlot, validItems[i]);
+                inv.setItem(targetSlot, validItems[i]!);
             }
         } catch (e) {
             CatLogHandler.handleError(e, 'randomizeInvPly', registrationTrace);
@@ -848,9 +847,9 @@ class CustomEventsSimplified {
         try {
             const { targetPlys, location, dimension, iconTextures, color, visible } = params;
 
-            const texturesList = iconTextures.map(({ setTexture, minDistance, maxDistance }) => ({
+            const texturesList: mc.WaypointTextureBounds[] = iconTextures.map(({ setTexture, minDistance, maxDistance }) => ({
                 lowerBound: minDistance,
-                upperBound: maxDistance,
+                ...(maxDistance !== undefined && { upperBound: maxDistance }),
                 texture: 'shape' in setTexture ? setTexture.shape : {
                     path: setTexture.path,
                     iconWidth: setTexture.iconWidth,
@@ -880,6 +879,7 @@ class CustomEventsSimplified {
             return point;
         } catch (e) {
             CatLogHandler.handleError(e, 'customWaypoint', registrationTrace);
+            return undefined;
         }
     }
 }
