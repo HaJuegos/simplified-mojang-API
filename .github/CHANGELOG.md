@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.74] - 2026-12-30
+
+### Added
+
+- A new parameter and logic have been added for updating local timers based on local time to improve management without having to completely restart the timer.
+
 ## [0.0.73] - 2026-12-10
 
 ### Added

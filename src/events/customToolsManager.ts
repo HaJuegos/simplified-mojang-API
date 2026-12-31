@@ -430,15 +430,16 @@ class CustomEventsSimplified {
             let isnewTimer = false;
 
             if (this.activePlys.has(mapKey)) {
-                if (forceRestart) {
+                if (forceRestart || paramsTimer.refreshRegistration) {
                     const oldID = this.activePlys.get(mapKey)!;
 
                     worldToolsSimplified.stopLoop(oldID);
-
                     this.activePlys.delete(mapKey);
 
-                    sourcePly.setDynamicProperty(timerId, undefined);
-                    isnewTimer = true;
+                    if (forceRestart) {
+                        sourcePly.setDynamicProperty(timerId, undefined);
+                        isnewTimer = true;
+                    }
                 } else {
                     return;
                 }
@@ -455,19 +456,17 @@ class CustomEventsSimplified {
 
             let endTime = sourcePly.getDynamicProperty(propKey) as number | undefined;
 
-            if (endTime == undefined) {
+            if (forceRestart || typeof endTime !== "number") {
                 endTime = Date.now() + totalRequestedMs;
+
                 sourcePly.setDynamicProperty(propKey, endTime);
                 isnewTimer = true;
-            } else {
-                const remainSaved = Math.max(0, endTime - Date.now());
-                const savedTotalSeconds = Math.floor(remainSaved / 1000);
-                const requestedTotalSeconds = Math.floor(totalRequestedMs / 1000);
+            } else if (endTime <= Date.now()) {
+                sourcePly.setDynamicProperty(propKey, undefined);
 
-                if (Math.abs(savedTotalSeconds - requestedTotalSeconds) >= 2) {
-                    endTime = Date.now() + totalRequestedMs;
-                    sourcePly.setDynamicProperty(propKey, endTime);
-                }
+                onTimerEnds?.(sourcePly);
+
+                return;
             }
 
             let lastSecond = -1;
@@ -532,7 +531,7 @@ class CustomEventsSimplified {
             };
 
             const loopId = worldToolsSimplified.setLoop(() => {
-                if (!sourcePly.isValid) {
+                if (!sourcePly.isValid || sourcePly.getDynamicProperty(propKey) !== endTime) {
                     worldToolsSimplified.stopLoop(loopId);
 
                     this.activePlys.delete(mapKey);

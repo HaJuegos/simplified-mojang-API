@@ -463,6 +463,12 @@ interface CustomTimerParam {
     forceRestart?: boolean;
 
     /**
+     * (Opcional) Si se define, renueva el intervalo conservando el vencimiento persistente.
+     * @type {?boolean}
+     */
+    refreshRegistration?: boolean;
+
+    /**
      * (Opcional) Los eventos relacionados cuando el timer comienza.
      * @type {?(ply: mc.Player) => void}
      */
